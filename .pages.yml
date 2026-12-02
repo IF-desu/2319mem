@@ -1,0 +1,30 @@
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: posts
+    label: 回忆录篇章
+    type: collection
+    path: src/content/blog
+    view:
+      fields: [ title, pubDate ]
+    fields:
+      - name: title
+        label: 篇章标题
+        type: string
+        required: true
+      - name: description
+        label: 内容摘要
+        type: string
+        required: true
+      - name: pubDate
+        label: 记录日期
+        type: date
+        required: true
+      - name: heroImage
+        label: 封面老照片
+        type: image
+      - name: body
+        label: 正文内容
+        type: rich-text

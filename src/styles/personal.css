@@ -29,6 +29,7 @@ body {
 	background-size: auto, 46px 46px, 46px 46px;
 	color: var(--text);
 	line-height: 1.7;
+	min-height: 100vh;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -321,4 +322,151 @@ footer a:hover {
 	.gallery-grid img:nth-child(3n) { margin-top: 0; }
 	.gallery-grid img:nth-child(2n) { margin-top: 18px; }
 	.netcloud { width: 100%; }
+}
+
+/* ===== 篇章列表 ===== */
+.page-title {
+	font-size: 22px;
+	font-weight: 700;
+	margin-bottom: 4px;
+	text-align: center;
+}
+.page-sub {
+	text-align: center;
+	color: var(--muted);
+	font-size: 13px;
+	margin-bottom: 24px;
+}
+.post-item {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+	padding: 16px 2px;
+	border-bottom: 1px dashed var(--border);
+	transition: 0.15s ease;
+}
+.post-item:last-child {
+	border-bottom: none;
+}
+.post-item:hover {
+	padding-left: 6px;
+}
+.post-item-title {
+	font-size: 17px;
+	font-weight: 600;
+	color: var(--text);
+	line-height: 1.5;
+}
+.post-item:hover .post-item-title {
+	color: var(--accent);
+}
+.post-item-desc {
+	font-size: 14px;
+	color: #4b5563;
+	margin-top: 6px;
+	line-height: 1.65;
+}
+.post-item-meta {
+	font-size: 13px;
+	color: var(--muted);
+	margin-top: 8px;
+}
+.empty-tip {
+	color: var(--muted);
+	font-size: 14px;
+	text-align: center;
+	padding: 20px 0;
+}
+
+/* ===== 篇章正文 ===== */
+.post-title {
+	font-size: 26px;
+	line-height: 1.4;
+	margin: 0 0 10px;
+	color: var(--text);
+}
+.post-meta {
+	color: var(--muted);
+	font-size: 13px;
+	margin-bottom: 4px;
+}
+.post-hero {
+	width: 100%;
+	border-radius: 12px;
+	margin: 14px 0 22px;
+	box-shadow: var(--shadow);
+}
+.prose {
+	font-size: 16px;
+	line-height: 1.9;
+	color: #374151;
+	word-break: break-word;
+}
+.prose h2 {
+	font-size: 20px;
+	margin: 28px 0 10px;
+	color: var(--text);
+}
+.prose h3 {
+	font-size: 17px;
+	margin: 22px 0 8px;
+	color: var(--text);
+}
+.prose p {
+	margin: 0 0 16px;
+}
+.prose img {
+	border-radius: 10px;
+	margin: 8px 0;
+	max-width: 100%;
+	height: auto;
+}
+.prose a {
+	color: var(--accent);
+}
+.prose blockquote {
+	border-left: 3px solid var(--accent);
+	padding: 2px 0 2px 14px;
+	color: var(--muted);
+	margin: 16px 0;
+}
+.prose code {
+	background: #f3f4f6;
+	padding: 2px 5px;
+	border-radius: 4px;
+	font-size: 0.92em;
+}
+.prose pre {
+	background: #1f2328;
+	color: #e5e7eb;
+	padding: 14px;
+	border-radius: 10px;
+	overflow: auto;
+}
+.prose pre code {
+	background: transparent;
+	padding: 0;
+	color: inherit;
+}
+.prose ul,
+.prose ol {
+	margin: 0 0 16px 22px;
+}
+.prose li {
+	margin-bottom: 6px;
+}
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--border);
+	margin: 26px 0;
+}
+.post-footer {
+	margin-top: 28px;
+	padding-top: 16px;
+	border-top: 1px dashed var(--border);
+	font-size: 14px;
+}
+.post-footer a {
+	color: var(--accent);
+	text-decoration: none;
 }

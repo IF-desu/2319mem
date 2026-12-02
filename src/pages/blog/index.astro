@@ -1,123 +1,73 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
+import '../../styles/personal.css';
 import { getCollection } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const year = new Date().getFullYear();
+const avatar = 'https://i.imgs.ovh/2026/09/22/b7fade01a604fabbbd4f33aa9f0bdbcb.jpg';
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>全部篇章 · 2319 回忆录</title>
+		<meta name="description" content="2319 回忆录的全部篇章。" />
+		<link rel="icon" type="image/png" href={avatar} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
 	</head>
 	<body>
-		<Header />
-		<main>
-			<section>
-				<h1 style="font-size:2rem; margin-bottom:1.5rem;">全部篇章</h1>
+		<div class="decor" aria-hidden="true">
+			<span style="top:10%; left:6%; font-size:44px;">2319</span>
+			<span style="top:26%; left:86%; font-size:58px;">回忆录</span>
+			<span style="top:55%; left:4%; font-size:32px;">&lt;div&gt;</span>
+			<span style="top:72%; left:90%; font-size:36px;">&lt;/&gt;</span>
+			<span style="top:8%; left:78%; font-size:30px;">三实一新</span>
+			<span style="top:82%; left:16%; font-size:30px;">function()</span>
+			<span style="top:38%; left:52%; font-size:40px;">//</span>
+			<span style="top:14%; left:38%; font-size:36px;">&amp;&amp;</span>
+			<span style="top:64%; left:34%; font-size:34px;">公诚勇毅</span>
+		</div>
+
+		<div class="wrap">
+			<nav class="topnav">
+				<a href="/">首页</a>
+				<a class="active" href="/blog">全部篇章</a>
+				<a href="/about">关于我</a>
+			</nav>
+
+			<div class="page-title">全部篇章</div>
+			<div class="page-sub">共 {posts.length} 篇</div>
+
+			<section class="card">
 				{
 					posts.length === 0 ? (
-						<p style="color: rgb(var(--gray));">还没有篇章，正在慢慢写。</p>
+						<p class="empty-tip">还没有篇章，正在慢慢写。</p>
 					) : (
-						<ul>
-							{posts.map((post) => (
-								<li>
-									<a href={`/blog/${post.id}/`}>
-										{/^(\/|https?:)/.test(post.data.heroImage ?? '') && (
-											<img width={720} height={360} src={post.data.heroImage} alt="" />
-										)}
-										<h4 class="title">{post.data.title}</h4>
-										<p class="date">
-											<FormattedDate date={post.data.pubDate} />
-										</p>
-										{post.data.description && (
-											<p style="color: rgb(var(--gray)); font-size:0.75em; margin-top:0.35em;">
-												{post.data.description}
-											</p>
-										)}
-									</a>
-								</li>
-							))}
-						</ul>
+						posts.map((post) => (
+							<a class="post-item" href={`/blog/${post.id}/`}>
+								<div class="post-item-title">{post.data.title}</div>
+								{post.data.description && (
+									<div class="post-item-desc">{post.data.description}</div>
+								)}
+								<div class="post-item-meta">
+									<FormattedDate date={post.data.pubDate} />
+								</div>
+							</a>
+						))
 					)
 				}
 			</section>
-		</main>
-		<Footer />
+
+			<footer>
+				© {year} <a href="https://github.com/IF-desu" target="_blank" rel="noopener">IF_desu</a>
+				· 由 <a href="https://cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> 托管
+			</footer>
+		</div>
 	</body>
 </html>

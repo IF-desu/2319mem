@@ -378,6 +378,30 @@ footer a:hover {
 	padding: 20px 0;
 }
 
+/* 编辑入口 */
+.edit-row {
+	text-align: center;
+	margin: 4px 0 8px;
+}
+.edit-btn {
+	display: inline-block;
+	padding: 7px 22px;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: #fff;
+	color: var(--muted);
+	font-size: 13px;
+	letter-spacing: 2px;
+	text-decoration: none;
+	transition: 0.18s ease;
+}
+.edit-btn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+}
+
 /* ===== 篇章正文 ===== */
 .post-title {
 	font-size: 26px;

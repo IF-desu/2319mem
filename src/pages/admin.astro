@@ -1,0 +1,420 @@
+---
+// 编辑台本身不需要预渲染，交给 Worker 动态输出
+export const prerender = false;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>2319 回忆录 · 编辑台</title>
+		<style>
+			:root {
+				color-scheme: light;
+				--ink: #23201c;
+				--muted: #7a746b;
+				--line: #ddd8cf;
+				--paper: #f7f5f1;
+			}
+			* { box-sizing: border-box; }
+			body {
+				margin: 0;
+				font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans SC", "PingFang SC",
+					"Microsoft YaHei", sans-serif;
+				background: var(--paper);
+				color: var(--ink);
+			}
+			[hidden] { display: none !important; }
+			header.bar {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				padding: 10px 16px;
+				border-bottom: 1px solid var(--line);
+				background: #fff;
+			}
+			header.bar h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+			.spacer { flex: 1; }
+			button {
+				font: inherit;
+				padding: 6px 12px;
+				border-radius: 6px;
+				border: 1px solid #cfc8bc;
+				background: #fff;
+				color: inherit;
+				cursor: pointer;
+			}
+			button:hover { background: #f2efe9; }
+			button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+			button.primary:hover { background: #000; }
+			button.danger { color: #a33; border-color: #e6c9c9; }
+			button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+			#login { max-width: 340px; margin: 14vh auto; padding: 24px; background: #fff; border: 1px solid #e3ded5; border-radius: 10px; }
+			#login h2 { margin: 0 0 6px; font-size: 17px; }
+			#login p.hint { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+			#pwd { width: 100%; padding: 9px 10px; border: 1px solid #cfc8bc; border-radius: 6px; font: inherit; }
+
+			#panel { display: grid; grid-template-columns: 240px 1fr; height: calc(100vh - 49px); }
+			#list { border-right: 1px solid var(--line); background: #fff; overflow: auto; padding: 10px; }
+			#list .item {
+				display: block; width: 100%; text-align: left; padding: 8px 10px;
+				border: 0; border-radius: 6px; background: transparent; margin-bottom: 2px;
+			}
+			#list .item:hover { background: #f2efe9; }
+			#list .item.active { background: var(--ink); color: #fff; }
+			#list .item small { display: block; opacity: 0.62; font-size: 11px; margin-top: 2px; }
+			#list .empty { font-size: 12px; color: var(--muted); padding: 8px 10px; }
+
+			#editor { overflow: auto; padding: 20px 24px 60px; }
+			.row { display: grid; gap: 12px; grid-template-columns: 1fr 170px; margin-bottom: 12px; }
+			label.f { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+			input.f, textarea.f {
+				width: 100%; padding: 8px 10px; border: 1px solid #cfc8bc;
+				border-radius: 6px; font: inherit; background: #fff; color: inherit;
+			}
+			input.f:focus, textarea.f:focus { outline: 2px solid #c9c0b0; outline-offset: 1px; }
+			input[readonly] { background: #efece6; color: var(--muted); }
+			textarea#body {
+				min-height: 44vh; line-height: 1.75;
+				font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+				font-size: 14px; resize: vertical;
+			}
+			.actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+			#status { font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+			#status.err { color: #a33; }
+
+			@media (max-width: 760px) {
+				#panel { grid-template-columns: 1fr; height: auto; }
+				#list { max-height: 32vh; border-right: 0; border-bottom: 1px solid var(--line); }
+				.row { grid-template-columns: 1fr; }
+			}
+		</style>
+	</head>
+	<body>
+		<header class="bar">
+			<h1>2319 回忆录 · 编辑台</h1>
+			<span class="spacer"></span>
+			<button id="logoutBtn" hidden>退出</button>
+		</header>
+
+		<section id="login" hidden>
+			<h2>进入编辑台</h2>
+			<p class="hint">输入管理密码。每次保存都会直接提交到 GitHub，站点随后自动重新构建。</p>
+			<input id="pwd" type="password" placeholder="管理密码" autocomplete="current-password" />
+			<div class="actions" style="margin-top: 12px">
+				<button class="primary" id="loginBtn" style="flex: 1">登录</button>
+			</div>
+			<div id="loginMsg" style="color: #a33; font-size: 12px; margin-top: 8px; min-height: 16px"></div>
+		</section>
+
+		<section id="panel" hidden>
+			<aside id="list">
+				<button class="primary" id="newBtn" style="width: 100%; margin-bottom: 8px">＋ 新建篇章</button>
+				<div id="items"></div>
+			</aside>
+
+			<main id="editor">
+				<div class="row">
+					<div>
+						<label class="f" for="title">篇章标题</label>
+						<input class="f" id="title" placeholder="例如：那年冬天" />
+					</div>
+					<div>
+						<label class="f" for="pubDate">记录日期</label>
+						<input class="f" id="pubDate" type="date" />
+					</div>
+				</div>
+
+				<div class="row" id="fileWrap" hidden>
+					<div>
+						<label class="f" for="file">文件名（英文/数字，会成为网址）</label>
+						<input class="f" id="file" placeholder="2026-12-02-winter" />
+					</div>
+					<div></div>
+				</div>
+
+				<div class="row" style="grid-template-columns: 1fr">
+					<div>
+						<label class="f" for="desc">内容摘要（列表页显示）</label>
+						<input class="f" id="desc" placeholder="一两句话概括这一篇" />
+					</div>
+				</div>
+
+				<div class="row" style="grid-template-columns: 1fr">
+					<div>
+						<label class="f" for="hero">封面图地址（可留空，如 /images/photo.jpg）</label>
+						<input class="f" id="hero" placeholder="/images/..." />
+					</div>
+				</div>
+
+				<div>
+					<label class="f" for="body">正文（Markdown：空行分段，## 小标题，![](/images/x.jpg) 插图）</label>
+					<textarea class="f" id="body" spellcheck="false"></textarea>
+				</div>
+
+				<div class="actions">
+					<button class="primary" id="saveBtn">保存并发布</button>
+					<button class="danger" id="delBtn" hidden>删除这篇</button>
+					<span style="font-size: 12px; color: var(--muted)">Ctrl / ⌘ + S 也能保存</span>
+				</div>
+				<div id="status"></div>
+			</main>
+		</section>
+
+		<script>
+			const $ = (id) => document.getElementById(id);
+			const state = { posts: [], cur: null, dirty: false };
+
+			function say(text, isErr) {
+				const el = $("status");
+				el.textContent = text || "";
+				el.classList.toggle("err", !!isErr);
+			}
+
+			async function api(path, init) {
+				const options = Object.assign({ credentials: "same-origin" }, init || {});
+				options.headers = Object.assign(
+					{ "content-type": "application/json" },
+					(init && init.headers) || {},
+				);
+				const res = await fetch(path, options);
+				let data = {};
+				try {
+					data = await res.json();
+				} catch (e) {
+					/* 忽略非 JSON 响应 */
+				}
+				if (!res.ok || data.ok === false) {
+					throw new Error(data.error || "请求失败：" + res.status);
+				}
+				return data;
+			}
+
+			function showLogin() {
+				$("login").hidden = false;
+				$("panel").hidden = true;
+				$("logoutBtn").hidden = true;
+				$("pwd").focus();
+			}
+
+			function showPanel() {
+				$("login").hidden = true;
+				$("panel").hidden = false;
+				$("logoutBtn").hidden = false;
+			}
+
+			function renderList() {
+				const box = $("items");
+				box.textContent = "";
+				if (!state.posts.length) {
+					const p = document.createElement("p");
+					p.className = "empty";
+					p.textContent = "还没有篇章，点上面新建一篇。";
+					box.appendChild(p);
+					return;
+				}
+				for (const post of state.posts) {
+					const btn = document.createElement("button");
+					btn.className = "item" + (state.cur && state.cur.file === post.file ? " active" : "");
+					const name = document.createElement("span");
+					name.textContent = post.title || post.file;
+					const sub = document.createElement("small");
+					sub.textContent = (post.pubDate || "—") + " · " + post.file;
+					btn.appendChild(name);
+					btn.appendChild(sub);
+					btn.onclick = () => select(post.file);
+					box.appendChild(btn);
+				}
+			}
+
+			function fillForm(post) {
+				state.cur = post;
+				state.dirty = false;
+				$("file").value = post.file || "";
+				$("title").value = post.title || "";
+				$("pubDate").value = (post.pubDate || "").slice(0, 10);
+				$("desc").value = post.description || "";
+				$("hero").value = post.heroImage || "";
+				$("body").value = post.body || "";
+			}
+
+			function select(file) {
+				if (state.dirty && !confirm("这一篇还没保存，确定切换到别的篇章吗？")) return;
+				const post = state.posts.find((p) => p.file === file);
+				if (!post) return;
+				fillForm(post);
+				$("fileWrap").hidden = true;
+				$("delBtn").hidden = false;
+				renderList();
+				say("");
+			}
+
+			function newPost() {
+				if (state.dirty && !confirm("这一篇还没保存，确定新建吗？")) return;
+				const today = new Date().toISOString().slice(0, 10);
+				fillForm({
+					file: "post-" + today,
+					title: "",
+					description: "",
+					pubDate: today,
+					heroImage: "",
+					body: "",
+				});
+				$("fileWrap").hidden = false;
+				$("delBtn").hidden = true;
+				renderList();
+				$("title").focus();
+				say("新篇章：写好标题、文件名和正文后保存。");
+			}
+
+			async function save() {
+				if (!state.cur) return;
+				const payload = {
+					file: $("file").value.trim(),
+					title: $("title").value.trim(),
+					description: $("desc").value.trim(),
+					pubDate: $("pubDate").value,
+					heroImage: $("hero").value.trim(),
+					body: $("body").value,
+				};
+				if (!payload.title) return say("先给这一篇起个标题。", true);
+				if (!payload.description) return say("摘要不能留空，列表页要用它。", true);
+				if (!payload.pubDate) return say("请选择记录日期。", true);
+				if (!payload.body.trim()) return say("正文还是空的。", true);
+
+				$("saveBtn").disabled = true;
+				say("正在提交到 GitHub…");
+				try {
+					const data = await api("/api/posts", { method: "POST", body: JSON.stringify(payload) });
+					const saved = Object.assign({}, payload, { file: data.file });
+					state.cur = saved;
+					state.dirty = false;
+					const index = state.posts.findIndex((p) => p.file === saved.file);
+					if (index >= 0) Object.assign(state.posts[index], saved);
+					else state.posts.unshift(saved);
+					$("fileWrap").hidden = true;
+					$("delBtn").hidden = false;
+					renderList();
+					say(
+						"已提交（" +
+							String(data.commit || "").slice(0, 7) +
+							"）。Cloudflare 重新构建完成后，线上就会更新。",
+					);
+				} catch (err) {
+					say(err.message, true);
+				} finally {
+					$("saveBtn").disabled = false;
+				}
+			}
+
+			async function removePost() {
+				if (!state.cur || !state.cur.file) return;
+				if (!confirm("确定删除《" + (state.cur.title || state.cur.file) + "》？这会从仓库里删掉这个文件。")) return;
+				$("delBtn").disabled = true;
+				say("正在删除…");
+				try {
+					await api("/api/posts", {
+						method: "DELETE",
+						body: JSON.stringify({ file: state.cur.file }),
+					});
+					state.posts = state.posts.filter((p) => p.file !== state.cur.file);
+					state.cur = null;
+					state.dirty = false;
+					["title", "desc", "hero", "body"].forEach((id) => ($(id).value = ""));
+					$("delBtn").hidden = true;
+					renderList();
+					say("已删除。");
+				} catch (err) {
+					say(err.message, true);
+				} finally {
+					$("delBtn").disabled = false;
+				}
+			}
+
+			async function login() {
+				$("loginMsg").textContent = "";
+				try {
+					await api("/api/session", {
+						method: "POST",
+						body: JSON.stringify({ password: $("pwd").value }),
+					});
+					$("pwd").value = "";
+					showPanel();
+					await refresh();
+				} catch (err) {
+					$("loginMsg").textContent = err.message;
+				}
+			}
+
+			async function logout() {
+				try {
+					await api("/api/session", { method: "DELETE" });
+				} catch (e) {
+					/* 忽略 */
+				}
+				state.posts = [];
+				state.cur = null;
+				state.dirty = false;
+				renderList();
+				showLogin();
+			}
+
+			async function refresh() {
+				say("正在读取篇章列表…");
+				try {
+					const data = await api("/api/posts");
+					state.posts = (data.posts || []).sort((a, b) => (a.pubDate < b.pubDate ? 1 : -1));
+					renderList();
+					say(state.posts.length ? "共 " + state.posts.length + " 篇。" : "");
+				} catch (err) {
+					say("读取失败：" + err.message, true);
+				}
+			}
+
+			async function init() {
+				$("loginBtn").onclick = login;
+				$("pwd").addEventListener("keydown", (e) => {
+					if (e.key === "Enter") login();
+				});
+				$("newBtn").onclick = newPost;
+				$("saveBtn").onclick = save;
+				$("delBtn").onclick = removePost;
+				$("logoutBtn").onclick = logout;
+				["title", "desc", "hero", "body", "pubDate"].forEach((id) => {
+					$(id).addEventListener("input", () => {
+						state.dirty = true;
+					});
+				});
+				document.addEventListener("keydown", (e) => {
+					if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+						e.preventDefault();
+						save();
+					}
+				});
+				window.addEventListener("beforeunload", (e) => {
+					if (!state.dirty) return;
+					e.preventDefault();
+					e.returnValue = "";
+				});
+
+				try {
+					const session = await api("/api/session");
+					if (session.authed) {
+						showPanel();
+						await refresh();
+					} else {
+						showLogin();
+					}
+				} catch (err) {
+					showLogin();
+					$("loginMsg").textContent = "连不上后台：" + err.message;
+				}
+			}
+
+			init();
+		</script>
+	</body>
+</html>

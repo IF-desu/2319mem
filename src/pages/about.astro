@@ -1,62 +1,146 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
+import '../styles/personal.css';
+
+const galleryImages = [
+	'https://i.imgs.ovh/2026/09/22/0c8553e28eff336f6be063fb0cb49c89.jpg',
+	'https://i.imgs.ovh/2026/09/22/2b77a4313449180415f61de73ac617dd.jpg',
+	'https://i.imgs.ovh/2026/09/22/f69bef8d63cc0fedd134a67663dc493f.jpg',
+	'https://i.imgs.ovh/2026/09/22/2d69a83ad4521a23678c7f4d5f809c20.jpg',
+	'https://i.imgs.ovh/2026/09/22/27d201ffce35cc59259bba82351a7dd1.jpg',
+	'https://i.imgs.ovh/2026/09/22/4e3a0866d2015bae4eb058d582d7762b.jpg',
+	'https://i.imgs.ovh/2026/09/22/236f47a1e08bbf965380d7f930490cf4.jpg',
+	'https://i.imgs.ovh/2026/09/22/3a1da309d37c0c64918b73bd36ac307b.jpg',
+	'https://i.imgs.ovh/2026/09/22/44b3aef2dd5caf627e071ea36d63424c.jpg',
+];
+
+const year = new Date().getFullYear();
+const avatar = 'https://i.imgs.ovh/2026/09/22/b7fade01a604fabbbd4f33aa9f0bdbcb.jpg';
+const profileAvatar = 'https://i.imgs.ovh/2026/09/22/9752c76bdc5a9c12c402b495e97c4224.jpg';
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage="/blog-placeholder-about.jpg"
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>IF_desu · 个人主页</title>
+		<meta name="description" content="个人主页 | 学校 · 友链 · 随笔" />
+		<link rel="icon" type="image/png" href={avatar} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+	</head>
+	<body>
+		<div class="decor" aria-hidden="true">
+			<span style="top:10%; left:6%; font-size:44px;">NWPU</span>
+			<span style="top:26%; left:86%; font-size:58px;">IF_desu</span>
+			<span style="top:55%; left:4%; font-size:32px;">&lt;div&gt;</span>
+			<span style="top:72%; left:90%; font-size:36px;">&lt;/&gt;</span>
+			<span style="top:8%; left:78%; font-size:30px;">三实一新</span>
+			<span style="top:82%; left:16%; font-size:30px;">function()</span>
+			<span style="top:38%; left:52%; font-size:40px;">//</span>
+			<span style="top:14%; left:38%; font-size:36px;">&amp;&amp;</span>
+			<span style="top:64%; left:34%; font-size:34px;">公诚勇毅</span>
+		</div>
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+		<div class="wrap">
+			<nav class="topnav">
+				<a href="/">首页</a>
+				<a href="/blog">全部篇章</a>
+				<a class="active" href="/about">关于我</a>
+			</nav>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+			<header class="hero">
+				<img class="avatar" src={avatar} alt="头像" />
+				<h1>IF_desu</h1>
+				<div class="sub">Personal Page Meow</div>
+			</header>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+			<section class="card">
+				<h2>关于我</h2>
+				<div class="profile-header">
+					<img class="profile-avatar" src={profileAvatar} alt="IF_desu 的头像" />
+					<div>
+						<div class="profile-name">IF_desu</div>
+						<div class="profile-tag">Henan Jiyuan</div>
+					</div>
+				</div>
+				<ul class="profile-list">
+					<li><span class="label">昵称</span><span>IF_desu</span></li>
+					<li><span class="label">学校</span><span>西北工业大学 · 教育实验学院</span></li>
+					<li><span class="label">所在地</span><span>中国 · 西安</span></li>
+					<li><span class="label">主玩游戏</span><span>MC · FPS · Phigros</span></li>
+					<li>
+						<span class="label">邮箱</span>
+						<span><a href="mailto:26hclyb@mail.nwpu.edu.cn">26hclyb@mail.nwpu.edu.cn</a></span>
+					</li>
+					<li><span class="label">QQ</span><span>2910229510</span></li>
+				</ul>
+				<p style="margin-top:12px; font-size:14px; color:var(--muted);">
+					欢迎报考西北工业大学喵 —— 总师摇篮，为国铸剑。
+				</p>
+			</section>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
-</Layout>
+			<section class="card music-card">
+				<h2>来首歌吧</h2>
+				<div class="music-wrap">
+					<iframe
+						class="netcloud"
+						frameborder="no"
+						border="0"
+						marginwidth="0"
+						marginheight="0"
+						title="网易云音乐播放器"
+						src="https://music.163.com/outchain/player?type=2&id=1315295569&auto=0&height=66"
+					></iframe>
+				</div>
+			</section>
+
+			<section class="card">
+				<h2>友情链接</h2>
+				<div class="links">
+					<a class="link-card" href="https://cqszwenc.github.io/" target="_blank" rel="noopener">
+						<div class="name">一些竞赛</div>
+						<div class="desc">For NPUers</div>
+					</a>
+					<a class="link-card" href="https://uis.nwpu.edu.cn/" target="_blank" rel="noopener">
+						<div class="name">翱翔门户</div>
+						<div class="desc">西北工业大学</div>
+					</a>
+					<a
+						class="link-card"
+						href="https://space.bilibili.com/589666998"
+						target="_blank"
+						rel="noopener"
+					>
+						<div class="name">IF_Desu 的 b 站</div>
+						<div class="desc">owo</div>
+					</a>
+				</div>
+			</section>
+
+			<section class="card essay">
+				<h2>一些文字</h2>
+				<p>「It's what it is. It's what it is」—— Sakuzyo</p>
+				<p>「DABC ABCD ABCA DBAA」—— USAO</p>
+				<p>「1006231922」&gt;&gt;「？？？」</p>
+				<p>「我只能说黄毛牛逼」</p>
+				<p>「我只能说 dwx 牛逼」</p>
+				<p>「人活着就是为了 dwx」</p>
+				<p>欢迎通过邮箱或 GitHub 联系我，也欢迎交换友链。</p>
+			</section>
+
+			<section class="card gallery">
+				<h2>一些图片</h2>
+				<div class="gallery-grid">
+					{galleryImages.map((src, i) => (
+						<img src={src} alt={`图片 ${i + 1}`} loading="lazy" />
+					))}
+				</div>
+			</section>
+
+			<footer>
+				© {year} <a href="https://github.com/IF-desu" target="_blank" rel="noopener">IF_desu</a>
+				· 由 <a href="https://cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> 托管
+			</footer>
+		</div>
+	</body>
+</html>

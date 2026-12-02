@@ -1,50 +1,134 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import '../styles/personal.css';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 6);
+
+const fmt = (date: Date) =>
+	date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const year = new Date().getFullYear();
+const avatar = 'https://i.imgs.ovh/2026/09/22/b7fade01a604fabbbd4f33aa9f0bdbcb.jpg';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>理A的故事 · 2319 回忆录</title>
+		<meta name="description" content="2319 回忆录 —— 一些不想忘掉的事。" />
+		<link rel="icon" type="image/png" href={avatar} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="理A的故事 · 2319 回忆录" />
+		<meta property="og:description" content="2319 回忆录 —— 一些不想忘掉的事。" />
+		<meta property="og:image" content={avatar} />
 	</head>
 	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
+		<div class="decor" aria-hidden="true">
+			<span style="top:10%; left:6%; font-size:44px;">2319</span>
+			<span style="top:26%; left:86%; font-size:58px;">回忆录</span>
+			<span style="top:55%; left:4%; font-size:32px;">&lt;div&gt;</span>
+			<span style="top:72%; left:90%; font-size:36px;">&lt;/&gt;</span>
+			<span style="top:8%; left:78%; font-size:30px;">三实一新</span>
+			<span style="top:82%; left:16%; font-size:30px;">function()</span>
+			<span style="top:38%; left:52%; font-size:40px;">//</span>
+			<span style="top:14%; left:38%; font-size:36px;">&amp;&amp;</span>
+			<span style="top:64%; left:34%; font-size:34px;">公诚勇毅</span>
+		</div>
+
+		<div class="wrap">
+			<nav class="topnav">
+				<a class="active" href="/">首页</a>
+				<a href="/blog">全部篇章</a>
+				<a href="/about">关于我</a>
+			</nav>
+
+			<header class="hero">
+				<img class="avatar" src={avatar} alt="IF_desu 的头像" />
+				<h1>理A的故事</h1>
+				<div class="sub">2319 · 回忆录</div>
+			</header>
+
+			<section class="card essay">
+				<h2>写在前面</h2>
+				<p>
+					这里只放回忆。写得慢，也不打算写全 ——
+					有些事当时觉得不重要，过几年才发现只剩下一点影子，所以先把它留下来。
+				</p>
+				<p>
+					没有时间顺序，想到哪写到哪。有的是一整段故事，有的只是某一句话、某一张照片、某个下午的光。
+					写下来的不一定准确，但都是我当时记住的样子。
+				</p>
+				<p>
+					2319 是个编号，也是给自己留的一个房间。推门进来随便看，不用打招呼。
+				</p>
+				<p style="margin-top:16px;">
+					<a href="/blog" style="font-weight:600; text-decoration:none;">→ 从第一篇开始读</a>
+				</p>
+			</section>
+
+			<section class="card">
+				<h2>最近写的</h2>
+				{
+					posts.length === 0 ? (
+						<p style="color:var(--muted); font-size:14px;">还没有篇章，正在慢慢写。</p>
+					) : (
+						<ul class="post-list">
+							{posts.map((post) => (
+								<li>
+									<a href={`/blog/${post.id}/`}>
+										<span class="t">{post.data.title}</span>
+										<span class="d">{fmt(post.data.pubDate)}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</section>
+
+			<footer>
+				© {year} <a href="https://github.com/IF-desu" target="_blank" rel="noopener">IF_desu</a>
+				· 由 <a href="https://cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> 托管
+			</footer>
+		</div>
 	</body>
 </html>
+
+<style>
+	.post-list {
+		list-style: none;
+	}
+	.post-list li {
+		border-bottom: 1px dashed var(--border);
+	}
+	.post-list li:last-child {
+		border-bottom: none;
+	}
+	.post-list a {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+		padding: 10px 2px;
+		text-decoration: none;
+		color: var(--text);
+		transition: 0.15s ease;
+	}
+	.post-list a:hover {
+		color: var(--accent);
+		padding-left: 6px;
+	}
+	.post-list .t {
+		font-weight: 600;
+	}
+	.post-list .d {
+		color: var(--muted);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+</style>

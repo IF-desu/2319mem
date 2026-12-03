@@ -1,4 +1,4 @@
-// 2319mem 编辑台 —— 公共工具（只在 Worker 里跑）
+// 2319mem 编辑台 —— 公共工具（只在 Worker 里 跑）
 import { env } from "cloudflare:workers";
 
 export const BLOG_DIR = "src/content/blog";

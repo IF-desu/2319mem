@@ -98,6 +98,18 @@ export const prerender = false;
 			.docx-file svg { flex-shrink: 0; color: #4f46e5; }
 			.docx-file.empty { color: var(--muted); font-size: 14px; }
 			.docx-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+			.cover-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+			.cover-img {
+				width: 120px;
+				height: 76px;
+				object-fit: cover;
+				border-radius: 8px;
+				border: 1px solid #e3ded5;
+				background: #f2efe9;
+				flex-shrink: 0;
+			}
+			.cover-name { font-size: 15px; word-break: break-all; }
+			.cover-name.empty { color: var(--muted); font-size: 14px; }
 			.docx-actions a {
 				font: inherit;
 				padding: 6px 12px;
@@ -171,11 +183,23 @@ export const prerender = false;
 					</div>
 				</div>
 
-				<div class="row" style="grid-template-columns: 1fr">
-					<div>
-						<label class="f" for="hero">封面图地址（可留空）</label>
-						<input class="f" id="hero" placeholder="/images/..." />
+				<div class="docx-box">
+					<div class="label">封面图（可选，显示在文章顶部；jpg / png / webp / gif）</div>
+					<div class="cover-row">
+						<img id="heroPreview" class="cover-img" alt="封面预览" hidden />
+						<span id="heroName" class="cover-name">还没有上传封面</span>
 					</div>
+					<div class="docx-actions">
+						<button id="uploadHeroBtn" type="button">上传封面</button>
+						<button class="danger" id="removeHeroBtn" type="button" hidden>移除封面</button>
+					</div>
+					<input
+						id="heroInput"
+						type="file"
+						accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+						hidden
+					/>
+					<input type="hidden" id="hero" />
 				</div>
 
 				<div class="docx-box">
@@ -285,6 +309,18 @@ export const prerender = false;
 				}
 			}
 
+			function refreshHeroUI() {
+				const path = $("hero").value.trim();
+				const name = path ? path.split("/").pop() : "";
+				$("heroName").textContent = name || "还没有上传封面";
+				$("heroName").classList.toggle("empty", !path);
+				$("heroPreview").hidden = !path;
+				if (path) $("heroPreview").src = path;
+				else $("heroPreview").removeAttribute("src");
+				$("uploadHeroBtn").textContent = path ? "替换封面" : "上传封面";
+				$("removeHeroBtn").hidden = !path;
+			}
+
 			function fillForm(post) {
 				state.cur = post;
 				state.dirty = false;
@@ -295,6 +331,7 @@ export const prerender = false;
 				$("hero").value = post.heroImage || "";
 				$("docxPath").value = post.docx || "";
 				refreshDocxUI();
+				refreshHeroUI();
 			}
 
 			function select(file) {
@@ -443,8 +480,63 @@ export const prerender = false;
 				}
 			}
 
-			async function removeDocx() {
+			async function uploadHero(file) {
+				if (!file) return;
+				ensureDraft();
+
+				const target = $("hero").value.trim();
+				if (target && !confirm("用新图片替换当前封面？")) {
+					$("heroInput").value = "";
+					return;
+				}
+
+				$("uploadHeroBtn").disabled = true;
+				say("正在上传封面…");
+				try {
+					const headers = {
+						"content-type": "application/octet-stream",
+						"x-filename": encodeURIComponent(file.name),
+					};
+					if (target) headers["x-target"] = target;
+
+					const res = await fetch("/api/upload", {
+						method: "POST",
+						credentials: "same-origin",
+						headers,
+						body: file,
+					});
+					let data = {};
+					try {
+						data = await res.json();
+					} catch (e) {
+						/* 非 JSON 响应 */
+					}
+					if (!res.ok || data.ok === false) {
+						throw new Error(data.error || "上传失败：" + res.status);
+					}
+					$("hero").value = data.path;
+					state.dirty = true;
+					refreshHeroUI();
+					say(target ? "封面已替换，正在保存…" : "封面已上传，正在保存…");
+					await save(true);
+				} catch (err) {
+					say(err.message, true);
+				} finally {
+					$("uploadHeroBtn").disabled = false;
+					$("heroInput").value = "";
+				}
+			}
+
+			async function removeHero() {
 				if (!state.cur) return;
+				if (!confirm("移除这篇的封面图？")) return;
+				$("hero").value = "";
+				refreshHeroUI();
+				state.dirty = true;
+				say("封面已移除，点「保存并发布」生效。");
+			}
+
+			async function removeDocx() {				if (!state.cur) return;
 				if (!confirm("移除这篇的 Word 附件？文章会变成只有标题和摘要。")) return;
 				$("docxPath").value = "";
 				refreshDocxUI();
@@ -467,6 +559,7 @@ export const prerender = false;
 					state.dirty = false;
 					["title", "desc", "hero", "docxPath"].forEach((id) => ($(id).value = ""));
 					refreshDocxUI();
+					refreshHeroUI();
 					$("delBtn").hidden = true;
 					renderList();
 					say("已删除。");
@@ -530,6 +623,9 @@ export const prerender = false;
 				$("uploadBtn").onclick = () => $("docxInput").click();
 				$("removeDocxBtn").onclick = removeDocx;
 				$("docxInput").onchange = (e) => uploadDocx(e.target.files && e.target.files[0]);
+				$("uploadHeroBtn").onclick = () => $("heroInput").click();
+				$("removeHeroBtn").onclick = removeHero;
+				$("heroInput").onchange = (e) => uploadHero(e.target.files && e.target.files[0]);
 
 				["title", "desc", "hero", "pubDate", "file"].forEach((id) => {
 					$(id).addEventListener("input", () => {
@@ -549,6 +645,7 @@ export const prerender = false;
 				});
 
 				refreshDocxUI();
+				refreshHeroUI();
 				try {
 					const session = await api("/api/session");
 					if (session.authed) {

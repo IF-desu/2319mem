@@ -1,0 +1,77 @@
+---
+import '../../styles/personal.css';
+import { getCollection } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const year = new Date().getFullYear();
+const avatar = 'https://i.imgs.ovh/2026/09/22/b7fade01a604fabbbd4f33aa9f0bdbcb.jpg';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>全部篇章 · 2319 回忆录</title>
+		<meta name="description" content="2319 回忆录的全部篇章。" />
+		<link rel="icon" type="image/png" href={avatar} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+	</head>
+	<body>
+		<div class="decor" aria-hidden="true">
+			<span style="top:10%; left:6%; font-size:44px;">2319</span>
+			<span style="top:26%; left:86%; font-size:58px;">回忆录</span>
+			<span style="top:55%; left:4%; font-size:32px;">&lt;div&gt;</span>
+			<span style="top:72%; left:90%; font-size:36px;">&lt;/&gt;</span>
+			<span style="top:8%; left:78%; font-size:30px;">三实一新</span>
+			<span style="top:82%; left:16%; font-size:30px;">function()</span>
+			<span style="top:38%; left:52%; font-size:40px;">//</span>
+			<span style="top:14%; left:38%; font-size:36px;">&amp;&amp;</span>
+			<span style="top:64%; left:34%; font-size:34px;">公诚勇毅</span>
+		</div>
+
+		<div class="wrap">
+			<nav class="topnav">
+				<a href="/">首页</a>
+				<a class="active" href="/blog">全部篇章</a>
+				<a href="/about">关于我</a>
+			</nav>
+
+			<div class="page-title">全部篇章</div>
+			<div class="page-sub">共 {posts.length} 篇</div>
+
+			<section class="card">
+				{
+					posts.length === 0 ? (
+						<p class="empty-tip">还没有篇章，正在慢慢写。</p>
+					) : (
+						posts.map((post) => (
+							<a class="post-item" href={`/blog/${post.id}/`}>
+								<div class="post-item-title">{post.data.title}</div>
+								{post.data.description && (
+									<div class="post-item-desc">{post.data.description}</div>
+								)}
+								<div class="post-item-meta">
+									<FormattedDate date={post.data.pubDate} />
+								</div>
+							</a>
+						))
+					)
+				}
+			</section>
+
+			<div class="edit-row">
+				<a class="edit-btn" href="/admin">编 辑</a>
+			</div>
+
+			<footer>
+				© {year} <a href="https://github.com/IF-desu" target="_blank" rel="noopener">IF_desu</a>
+				· 由 <a href="https://cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> 托管
+			</footer>
+		</div>
+	</body>
+</html>

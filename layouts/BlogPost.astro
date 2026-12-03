@@ -1,0 +1,123 @@
+---
+import '../styles/personal.css';
+import FormattedDate from '../components/FormattedDate.astro';
+
+type Props = {
+	title: string;
+	description: string;
+	pubDate: Date;
+	updatedDate?: Date;
+	heroImage?: string;
+	docx?: string;
+};
+
+const { title, description, pubDate, updatedDate, heroImage, docx } = Astro.props;
+const year = new Date().getFullYear();
+const avatar = 'https://i.imgs.ovh/2026/09/22/b7fade01a604fabbbd4f33aa9f0bdbcb.jpg';
+const hasHero = !!heroImage && /^(\/|https?:)/.test(heroImage);
+const hasDocx = !!docx && docx.trim().length > 0;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title} · 2319 回忆录</title>
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/png" href={avatar} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+		<meta property="og:type" content="article" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+	</head>
+	<body>
+		<div class="decor" aria-hidden="true">
+			<span style="top:10%; left:6%; font-size:44px;">2319</span>
+			<span style="top:26%; left:86%; font-size:58px;">回忆录</span>
+			<span style="top:55%; left:4%; font-size:32px;">&lt;div&gt;</span>
+			<span style="top:72%; left:90%; font-size:36px;">&lt;/&gt;</span>
+			<span style="top:8%; left:78%; font-size:30px;">三实一新</span>
+			<span style="top:82%; left:16%; font-size:30px;">function()</span>
+			<span style="top:38%; left:52%; font-size:40px;">//</span>
+			<span style="top:14%; left:38%; font-size:36px;">&amp;&amp;</span>
+			<span style="top:64%; left:34%; font-size:34px;">公诚勇毅</span>
+		</div>
+
+		<div class="wrap">
+			<nav class="topnav">
+				<a href="/">首页</a>
+				<a class="active" href="/blog">全部篇章</a>
+				<a href="/about">关于我</a>
+			</nav>
+
+			<article class="card">
+				<p class="post-meta">
+					<FormattedDate date={pubDate} />
+					{updatedDate && <> · 最后更新于 <FormattedDate date={updatedDate} /></>}
+				</p>
+				<h1 class="post-title">{title}</h1>
+				{hasHero && <img class="post-hero" src={heroImage} alt="" />}
+				<div class="prose">
+					<slot />
+				</div>
+			</article>
+
+			{
+				hasDocx && (
+					<div class="docx-view" data-src={docx}>
+						<p class="docx-tip">正在载入 Word 文档…</p>
+					</div>
+				)
+			}
+
+			<div class="post-back">
+				<a href="/blog">← 回到全部篇章</a>
+			</div>
+
+			<footer>
+				© {year} <a href="https://github.com/IF-desu" target="_blank" rel="noopener">IF_desu</a>
+				· 由 <a href="https://cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> 托管
+			</footer>
+		</div>
+
+		{
+			hasDocx && (
+				<>
+					<script is:inline src="/vendor/jszip.min.js" />
+					<script is:inline src="/vendor/docx-preview.min.js" />
+					<script is:inline>
+						(function () {
+							var host = document.querySelector('.docx-view');
+							if (!host || !window.docx) return;
+							var src = host.getAttribute('data-src');
+							fetch(src)
+								.then(function (res) {
+									if (!res.ok) throw new Error('HTTP ' + res.status);
+									return res.blob();
+								})
+								.then(function (blob) {
+									host.innerHTML = '';
+									return window.docx.renderAsync(blob, host, null, {
+										className: 'docx',
+										inWrapper: true,
+										ignoreWidth: false,
+										ignoreHeight: true,
+										breakPages: true,
+										useBase64URL: true,
+										renderHeaders: true,
+										renderFooters: true,
+										renderFootnotes: true,
+									});
+								})
+								.catch(function (err) {
+									host.innerHTML =
+										'<p class="docx-tip">Word 文档载入失败：' + err.message + '</p>';
+								});
+						})();
+					</script>
+				</>
+			)
+		}
+	</body>
+</html>

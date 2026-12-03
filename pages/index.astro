@@ -1,0 +1,135 @@
+---
+import '../styles/personal.css';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 6);
+
+const fmt = (date: Date) =>
+	date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const year = new Date().getFullYear();
+const avatar = 'https://i.imgs.ovh/2026/09/22/b7fade01a604fabbbd4f33aa9f0bdbcb.jpg';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>理A的故事 · 2319 回忆录</title>
+		<meta name="description" content="2319 回忆录 —— 一些不想忘掉的事。" />
+		<link rel="icon" type="image/png" href={avatar} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="理A的故事 · 2319 回忆录" />
+		<meta property="og:description" content="2319 回忆录 —— 一些不想忘掉的事。" />
+		<meta property="og:image" content={avatar} />
+	</head>
+	<body>
+		<div class="decor" aria-hidden="true">
+			<span style="top:10%; left:6%; font-size:44px;">2319</span>
+			<span style="top:26%; left:86%; font-size:58px;">回忆录</span>
+			<span style="top:55%; left:4%; font-size:32px;">&lt;div&gt;</span>
+			<span style="top:72%; left:90%; font-size:36px;">&lt;/&gt;</span>
+			<span style="top:8%; left:78%; font-size:30px;">三实一新</span>
+			<span style="top:82%; left:16%; font-size:30px;">function()</span>
+			<span style="top:38%; left:52%; font-size:40px;">//</span>
+			<span style="top:14%; left:38%; font-size:36px;">&amp;&amp;</span>
+			<span style="top:64%; left:34%; font-size:34px;">公诚勇毅</span>
+		</div>
+
+		<div class="wrap">
+			<nav class="topnav">
+				<a class="active" href="/">首页</a>
+				<a href="/blog">全部篇章</a>
+				<a href="/about">关于我</a>
+			</nav>
+
+			<header class="hero">
+				<h1>理A的故事</h1>
+				<div class="sub">2319 · 回忆录</div>
+			</header>
+
+			<section class="card essay">
+				<h2>写在前面</h2>
+				<p>
+					这里只放回忆。写得慢，也不打算写全 ——
+					有些事当时觉得不重要，过几年才发现只剩下一点影子，所以先把它留下来。
+				</p>
+				<p>
+					又是一年毕业季，青春散场，回不去的时光。记得刚入一中时大家的信心满满，记得学习紧张时曾经的抱怨：没来一中想的要死，来到一中生不如死。只是还没有离别大家就已经开始怀念：怀念教室前三尺讲台上那个熟悉的身影和那张让你难忘的脸，自习课上草稿纸上长途跋涉的留言，一次次考的想吐的测试，一串串已经麻木的成绩单，奔波于培训竞赛的旅途辛苦，无论餐厅做得多么可口的饭菜你都没有时间去仔细品尝，更会想起中心广场那两排硕果累累引人垂涎的枇杷树，那个神秘得像时空穿越机的钟楼，想起你们隆重的成人礼，想起胸怀祖国、放眼天下、牢记使命、砥砺前行的历史使命，更会想起那些年你和你的小伙伴们一起犯过的“二”。这一切都组成了你们高中生活多姿多彩的青春画卷。
+				</p>
+				<p>
+					济源一中，成了你们青春岁月里最珍贵的记忆，更有一个词悄无声息扎根心底——母校。母校是什么？母校就是自己骂一千遍，不允许别人说半句坏话的地方。我们难忘济源一中，因为这里曾寄放过我们不羁的灵魂，绽放了我们灿烂的青春。相信大家结束三年学业的同时，也定将收获成长的喜悦。一张薄薄的纪念册，写满了“寒蝉凄切，长亭冷月”；一把短短的麦克风，唱出的尽是《一生有你》、“后会有期”；一张美美的毕业照，留下了你注定要用一生去回忆的“北京东路的日子”。
+				</p>
+				<p>
+					2023级19班永远是大家的家，希望在你们未来成功的旅途中，抽空回来看看！
+				</p>
+				<p style="margin-top:16px;">
+					<a href="/blog" style="font-weight:600; text-decoration:none;">→ 从第一篇开始读</a>
+				</p>
+			</section>
+
+			<section class="card">
+				<h2>最近写的</h2>
+				{
+					posts.length === 0 ? (
+						<p style="color:var(--muted); font-size:14px;">还没有篇章，正在慢慢写。</p>
+					) : (
+						<ul class="post-list">
+							{posts.map((post) => (
+								<li>
+									<a href={`/blog/${post.id}/`}>
+										<span class="t">{post.data.title}</span>
+										<span class="d">{fmt(post.data.pubDate)}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</section>
+
+			<footer>
+				© {year} <a href="https://github.com/IF-desu" target="_blank" rel="noopener">IF_desu</a>
+				· 由 <a href="https://cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> 托管
+			</footer>
+		</div>
+	</body>
+</html>
+
+<style>
+	.post-list {
+		list-style: none;
+	}
+	.post-list li {
+		border-bottom: 1px dashed var(--border);
+	}
+	.post-list li:last-child {
+		border-bottom: none;
+	}
+	.post-list a {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+		padding: 10px 2px;
+		text-decoration: none;
+		color: var(--text);
+		transition: 0.15s ease;
+	}
+	.post-list a:hover {
+		color: var(--accent);
+		padding-left: 6px;
+	}
+	.post-list .t {
+		font-weight: 600;
+	}
+	.post-list .d {
+		color: var(--muted);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+</style>

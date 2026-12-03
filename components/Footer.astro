@@ -1,0 +1,34 @@
+---
+const today = new Date();
+---
+
+<footer>
+	&copy; {today.getFullYear()} IF_desu · 保留所有权利
+	<div class="social-links">
+		<a href="https://github.com/IF-desu" target="_blank" rel="noopener">GitHub</a>
+		<a href="mailto:26hclyb@mail.nwpu.edu.cn">邮箱</a>
+		<a href="/">首页</a>
+	</div>
+</footer>
+<style>
+	footer {
+		padding: 2em 1em 6em 1em;
+		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		color: rgb(var(--gray));
+		text-align: center;
+		font-size: 0.8em;
+	}
+	.social-links {
+		display: flex;
+		justify-content: center;
+		gap: 1.5em;
+		margin-top: 1em;
+	}
+	.social-links a {
+		text-decoration: none;
+		color: rgb(var(--gray));
+	}
+	.social-links a:hover {
+		color: rgb(var(--gray-dark));
+	}
+</style>

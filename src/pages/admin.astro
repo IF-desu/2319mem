@@ -309,8 +309,30 @@ export const prerender = false;
 				say("新篇章：写好标题、文件名和正文后保存。");
 			}
 
+			/** 没有选中篇章时，把当前表单当成一篇新篇章（否则点了保存会毫无反应） */
+			function ensureDraft() {
+				if (state.cur) return;
+				const today = new Date().toISOString().slice(0, 10);
+				state.cur = {
+					file: "",
+					title: $("title").value.trim(),
+					description: $("desc").value.trim(),
+					pubDate: $("pubDate").value || today,
+					heroImage: $("hero").value.trim(),
+					docx: $("docxPath").value.trim(),
+					body: $("body").value,
+				};
+				if (!$("pubDate").value) $("pubDate").value = today;
+				$("fileWrap").hidden = false;
+				if (!$("file").value.trim()) {
+					$("file").value = "post-" + today + "-" + Math.random().toString(36).slice(2, 5);
+				}
+				$("delBtn").hidden = true;
+				say("这是一篇新篇章，确认标题和文件名后点保存。");
+			}
+
 			async function save() {
-				if (!state.cur) return;
+				if (!state.cur) ensureDraft();
 				const payload = {
 					file: $("file").value.trim(),
 					title: $("title").value.trim(),
@@ -410,6 +432,7 @@ export const prerender = false;
 					const data = await api("/api/posts");
 					state.posts = (data.posts || []).sort((a, b) => (a.pubDate < b.pubDate ? 1 : -1));
 					renderList();
+					if (!state.cur && state.posts.length) select(state.posts[0].file);
 					say(state.posts.length ? "共 " + state.posts.length + " 篇。" : "");
 				} catch (err) {
 					say("读取失败：" + err.message, true);
@@ -467,6 +490,7 @@ export const prerender = false;
 					say("请选择 .docx 文件（旧版 .doc 请先在 Word 里另存为 .docx）", true);
 					return;
 				}
+				ensureDraft();
 				$("uploadDocxBtn").disabled = true;
 				say("正在上传 " + file.name + "（含图片，稍等几秒）…");
 				try {

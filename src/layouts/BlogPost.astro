@@ -8,12 +8,14 @@ type Props = {
 	pubDate: Date;
 	updatedDate?: Date;
 	heroImage?: string;
+	docx?: string;
 };
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, docx } = Astro.props;
 const year = new Date().getFullYear();
 const avatar = 'https://i.imgs.ovh/2026/09/22/b7fade01a604fabbbd4f33aa9f0bdbcb.jpg';
 const hasHero = !!heroImage && /^(\/|https?:)/.test(heroImage);
+const hasDocx = !!docx && docx.trim().length > 0;
 ---
 
 <!doctype html>
@@ -59,15 +61,63 @@ const hasHero = !!heroImage && /^(\/|https?:)/.test(heroImage);
 				<div class="prose">
 					<slot />
 				</div>
-				<div class="post-footer">
-					<a href="/blog">← 回到全部篇章</a>
-				</div>
 			</article>
+
+			{
+				hasDocx && (
+					<div class="docx-view" data-src={docx}>
+						<p class="docx-tip">正在载入 Word 文档…</p>
+					</div>
+				)
+			}
+
+			<div class="post-back">
+				<a href="/blog">← 回到全部篇章</a>
+			</div>
 
 			<footer>
 				© {year} <a href="https://github.com/IF-desu" target="_blank" rel="noopener">IF_desu</a>
 				· 由 <a href="https://cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> 托管
 			</footer>
 		</div>
+
+		{
+			hasDocx && (
+				<>
+					<script is:inline src="/vendor/jszip.min.js" />
+					<script is:inline src="/vendor/docx-preview.min.js" />
+					<script is:inline>
+						(function () {
+							var host = document.querySelector('.docx-view');
+							if (!host || !window.docx) return;
+							var src = host.getAttribute('data-src');
+							fetch(src)
+								.then(function (res) {
+									if (!res.ok) throw new Error('HTTP ' + res.status);
+									return res.blob();
+								})
+								.then(function (blob) {
+									host.innerHTML = '';
+									return window.docx.renderAsync(blob, host, null, {
+										className: 'docx',
+										inWrapper: true,
+										ignoreWidth: false,
+										ignoreHeight: true,
+										breakPages: true,
+										useBase64URL: true,
+										renderHeaders: true,
+										renderFooters: true,
+										renderFootnotes: true,
+									});
+								})
+								.catch(function (err) {
+									host.innerHTML =
+										'<p class="docx-tip">Word 文档载入失败：' + err.message + '</p>';
+								});
+						})();
+					</script>
+				</>
+			)
+		}
 	</body>
 </html>

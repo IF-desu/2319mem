@@ -103,6 +103,7 @@ export const POST: APIRoute = async ({ request }) => {
 			description,
 			pubDate,
 			heroImage: (input.heroImage ?? "").trim() || undefined,
+			docx: (input.docx ?? "").trim() || undefined,
 			body: input.body ?? "",
 		});
 

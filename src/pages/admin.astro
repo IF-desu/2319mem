@@ -83,6 +83,24 @@ export const prerender = false;
 				font-size: 14px; resize: vertical;
 			}
 			.actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+			.body-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				margin-bottom: 6px;
+			}
+			.body-head label.f { margin-bottom: 0; }
+			button.ghost {
+				font-size: 12px;
+				padding: 5px 10px;
+				color: #4f46e5;
+				border-color: #cdc7f5;
+				background: #f7f6ff;
+				white-space: nowrap;
+			}
+			button.ghost:hover { background: #efedff; }
+			.head-btns { display: flex; gap: 6px; }
 			#status { font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
 			#status.err { color: #a33; }
 
@@ -150,8 +168,26 @@ export const prerender = false;
 					</div>
 				</div>
 
+				<div class="row" style="grid-template-columns: 1fr">
+					<div>
+						<label class="f" for="docxPath"
+							>Word 原件（填了这个，文章会按 Word 原排版显示，含图片表格）</label
+						>
+						<input class="f" id="docxPath" placeholder="/uploads/xxx.docx" />
+					</div>
+				</div>
+
 				<div>
-					<label class="f" for="body">正文（Markdown：空行分段，## 小标题，![](/images/x.jpg) 插图）</label>
+					<div class="body-head">
+						<label class="f" for="body"
+							>正文（Markdown：空行分段，## 小标题，![](/images/x.jpg) 插图）</label
+						>
+						<div class="head-btns">
+							<button class="ghost" id="importBtn" type="button">导入文字</button>
+							<button class="ghost" id="uploadDocxBtn" type="button">上传整篇 Word</button>
+						</div>
+					</div>
+					<input id="docxInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
 					<textarea class="f" id="body" spellcheck="false"></textarea>
 				</div>
 
@@ -167,6 +203,7 @@ export const prerender = false;
 		<script>
 			const $ = (id) => document.getElementById(id);
 			const state = { posts: [], cur: null, dirty: false };
+			let importMode = "text";
 
 			function say(text, isErr) {
 				const el = $("status");
@@ -238,6 +275,7 @@ export const prerender = false;
 				$("pubDate").value = (post.pubDate || "").slice(0, 10);
 				$("desc").value = post.description || "";
 				$("hero").value = post.heroImage || "";
+				$("docxPath").value = post.docx || "";
 				$("body").value = post.body || "";
 			}
 
@@ -261,6 +299,7 @@ export const prerender = false;
 					description: "",
 					pubDate: today,
 					heroImage: "",
+					docx: "",
 					body: "",
 				});
 				$("fileWrap").hidden = false;
@@ -278,12 +317,15 @@ export const prerender = false;
 					description: $("desc").value.trim(),
 					pubDate: $("pubDate").value,
 					heroImage: $("hero").value.trim(),
+					docx: $("docxPath").value.trim(),
 					body: $("body").value,
 				};
 				if (!payload.title) return say("先给这一篇起个标题。", true);
 				if (!payload.description) return say("摘要不能留空，列表页要用它。", true);
 				if (!payload.pubDate) return say("请选择记录日期。", true);
-				if (!payload.body.trim()) return say("正文还是空的。", true);
+				if (!payload.body.trim() && !payload.docx) {
+					return say("正文还是空的（也可以上传整篇 Word 代替）。", true);
+				}
 
 				$("saveBtn").disabled = true;
 				say("正在提交到 GitHub…");
@@ -374,6 +416,92 @@ export const prerender = false;
 				}
 			}
 
+			async function importDocx(file) {
+				if (!file) return;
+				if ($("body").value.trim() && !confirm("正文会被导入的内容替换，确定吗？")) {
+					$("docxInput").value = "";
+					return;
+				}
+				$("importBtn").disabled = true;
+				say("正在解析 " + file.name + " …");
+				try {
+					const res = await fetch("/api/import", {
+						method: "POST",
+						credentials: "same-origin",
+						headers: { "content-type": "application/octet-stream" },
+						body: file,
+					});
+					let data = {};
+					try {
+						data = await res.json();
+					} catch (e) {
+						/* 非 JSON 响应 */
+					}
+					if (!res.ok || data.ok === false) {
+						throw new Error(data.error || "导入失败：" + res.status);
+					}
+					$("body").value = data.markdown || "";
+					if (!$("title").value.trim() && data.title) $("title").value = data.title;
+					if (!$("desc").value.trim()) {
+						const first = (data.markdown || "")
+							.split("\n")
+							.map((line) => line.replace(/^#+\s*/, "").trim())
+							.find((line) => line && !line.startsWith("- ") && !line.startsWith("1. "));
+						if (first) {
+							$("desc").value = first.length > 60 ? first.slice(0, 60) + "…" : first;
+						}
+					}
+					state.dirty = true;
+					say("已导入 " + (data.paragraphs || 0) + " 段，检查一下再点保存。");
+				} catch (err) {
+					say(err.message, true);
+				} finally {
+					$("importBtn").disabled = false;
+					$("docxInput").value = "";
+				}
+			}
+
+			async function uploadFullDocx(file) {
+				if (!file) return;
+				if (!/\.docx$/i.test(file.name)) {
+					say("请选择 .docx 文件（旧版 .doc 请先在 Word 里另存为 .docx）", true);
+					return;
+				}
+				$("uploadDocxBtn").disabled = true;
+				say("正在上传 " + file.name + "（含图片，稍等几秒）…");
+				try {
+					const res = await fetch("/api/upload", {
+						method: "POST",
+						credentials: "same-origin",
+						headers: {
+							"content-type": "application/octet-stream",
+							"x-filename": encodeURIComponent(file.name),
+						},
+						body: file,
+					});
+					let data = {};
+					try {
+						data = await res.json();
+					} catch (e) {
+						/* 非 JSON 响应 */
+					}
+					if (!res.ok || data.ok === false) {
+						throw new Error(data.error || "上传失败：" + res.status);
+					}
+					$("docxPath").value = data.path;
+					if (!$("title").value.trim()) {
+						$("title").value = file.name.replace(/\.docx$/i, "");
+					}
+					state.dirty = true;
+					say("已上传：" + data.path + "。保存后文章按 Word 原排版显示。");
+				} catch (err) {
+					say(err.message, true);
+				} finally {
+					$("uploadDocxBtn").disabled = false;
+					$("docxInput").value = "";
+				}
+			}
+
 			async function init() {
 				$("loginBtn").onclick = login;
 				$("pwd").addEventListener("keydown", (e) => {
@@ -383,7 +511,20 @@ export const prerender = false;
 				$("saveBtn").onclick = save;
 				$("delBtn").onclick = removePost;
 				$("logoutBtn").onclick = logout;
-				["title", "desc", "hero", "body", "pubDate"].forEach((id) => {
+				$("importBtn").onclick = () => {
+					importMode = "text";
+					$("docxInput").click();
+				};
+				$("uploadDocxBtn").onclick = () => {
+					importMode = "full";
+					$("docxInput").click();
+				};
+				$("docxInput").onchange = (e) => {
+					const file = e.target.files && e.target.files[0];
+					if (importMode === "full") uploadFullDocx(file);
+					else importDocx(file);
+				};
+				["title", "desc", "hero", "docxPath", "body", "pubDate"].forEach((id) => {
 					$(id).addEventListener("input", () => {
 						state.dirty = true;
 					});

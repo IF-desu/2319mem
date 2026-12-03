@@ -494,3 +494,37 @@ footer a:hover {
 	color: var(--accent);
 	text-decoration: none;
 }
+
+.post-back {
+	text-align: center;
+	margin: 4px 0 10px;
+}
+.post-back a {
+	color: var(--accent);
+	text-decoration: none;
+	font-size: 14px;
+}
+
+/* ===== Word 原件渲染 ===== */
+.docx-view {
+	margin: 4px 0 20px;
+	overflow-x: auto;
+}
+.docx-view .docx-wrapper {
+	background: transparent;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+.docx-view .docx-wrapper > section.docx {
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+	margin: 0 auto 18px;
+	max-width: 100%;
+}
+.docx-tip {
+	text-align: center;
+	color: var(--muted);
+	font-size: 14px;
+	padding: 12px 0;
+}

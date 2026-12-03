@@ -13,6 +13,8 @@ const blog = defineCollection({
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
 		heroImage: z.string().optional(),
+		// 整篇 Word 原件的路径（/uploads/xxx.docx）；有值时正文按原排版渲染
+		docx: z.string().optional(),
 	}),
 });
 

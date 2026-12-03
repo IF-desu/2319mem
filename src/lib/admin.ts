@@ -131,6 +131,7 @@ export type PostFields = {
 	description: string;
 	pubDate: string;
 	heroImage: string;
+	docx: string;
 	body: string;
 };
 
@@ -165,6 +166,7 @@ export function parsePost(file: string, text: string): PostFields {
 		description: data.description ?? "",
 		pubDate: (data.pubDate ?? "").slice(0, 10),
 		heroImage: data.heroImage ?? "",
+		docx: data.docx ?? "",
 		body: body.trim(),
 	};
 }
@@ -175,6 +177,7 @@ export function buildMarkdown(p: {
 	description: string;
 	pubDate: string;
 	heroImage?: string;
+	docx?: string;
 	body: string;
 }): string {
 	const lines = [
@@ -184,8 +187,19 @@ export function buildMarkdown(p: {
 		`pubDate: ${p.pubDate}`,
 	];
 	if (p.heroImage) lines.push(`heroImage: ${JSON.stringify(p.heroImage)}`);
+	if (p.docx) lines.push(`docx: ${JSON.stringify(p.docx)}`);
 	lines.push("---", "", p.body.replace(/\r\n/g, "\n").trim(), "");
 	return lines.join("\n");
+}
+
+/** 二进制转 base64（分块，避免大文件把字符串拼爆） */
+export function b64FromBytes(bytes: Uint8Array): string {
+	let bin = "";
+	const chunk = 0x8000;
+	for (let i = 0; i < bytes.length; i += chunk) {
+		bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+	}
+	return btoa(bin);
 }
 
 /** 只允许 src/content/blog 下的安全文件名 */
